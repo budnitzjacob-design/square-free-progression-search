@@ -16,3 +16,13 @@ All runs used Python 3.12, python-sat 1.9.dev26, and CaDiCaL 1.9.5 unless stated
 | prefix-second-solver | 8, 5, 1 | Glucose 4.2, lazy, period 8, 600000 |
 
 UNSAT rows record solver decisions for the supplied finite constraints. The files contain no UNSAT certificates. The 2048-letter SAT witness also has a separate offline Lean replay using the native evaluator.
+
+The fixed-carrier runs use the same solver and lazy period four:
+
+| File | Search | Conflict budget |
+|---|---|---|
+| carrier-aligned | Aligned blocks on the Thue–Morse difference source | 160000 |
+| carrier-parity | Separate aligned images at even and odd input indices | 140000 |
+| carrier-lookahead | Separate aligned images for adjacent source letters | 160000 |
+
+The published-morphism audit used the actual Table 1 images at authors' repository revision `453745c1eb2f4a3cba7670b90fe11cc044d0689f`. It uses no SAT solver. Its span statistics are clipped to the sampled windows.

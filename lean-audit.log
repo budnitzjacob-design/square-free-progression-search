@@ -1,0 +1,7 @@
+'SquareFreeProgressions.noInfiniteSolution_of_obstruction' depends on axioms: [propext, Quot.sound]
+SquareFreeProgressions.squareFreeFiveEight : ¬∃ word, InfiniteSolution word
+'SquareFreeProgressions.squareFreeFiveEight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ archivedRefutation._native.native_decide.ax_1_1,
+ archivedSemantics._native.native_decide.ax_1_1]

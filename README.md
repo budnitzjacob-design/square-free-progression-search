@@ -1,6 +1,10 @@
 # Square-free progression search
 
-A standalone C++ search for ternary words whose full sequence and whose two specified arithmetic subsequences contain no adjacent repeat of a nonempty block. The subsequences begin at index zero. The target is the open (5,8) case of [Delépine, Ochem, and Rosenfeld, §6](https://arxiv.org/pdf/2605.29853).
+A standalone C++ search for ternary words whose full sequence and whose two specified arithmetic subsequences contain no adjacent repeat of a nonempty block. The subsequences begin at index zero. The target is the (5,8) conjecture of [Delépine, Ochem, and Rosenfeld, §6](https://arxiv.org/pdf/2605.29853).
+
+## Result
+
+The unrestricted SAT search refutes a valid prefix of length 4096. The exact infinite theorem and its LRAT refutation replay in Lean 4.36.0, using native evaluation for the two finite checks. The manuscript and archived proof are in the [website proof entry](https://jacobbudnitz.com/math-proof.html#square-free-five-eight) and [verification archive](https://github.com/budnitzjacob-design/math-proofs-record/tree/main/public-archive).
 
 ## Run locally
 
@@ -28,7 +32,7 @@ The morphism screen takes aligned blocks from a saved prefix as candidate images
 
 ## Recorded runs
 
-The pilot reproduced a negative control at (3,4) and found a length-128 prefix for the published positive case (5,6). At (5,8) it found a length-512 prefix after 136,780 attempted extensions. A second run gave an independently checked length-1,285 prefix within 20 million attempted extensions. The morphism screen accepted none of the 249 blocks tested at lengths 40 through 480. The infinite (5,8) question remains open in this work. See the accompanying JSON files for the exact words, cutoffs and node counts.
+The pilot reproduced a negative control at (3,4) and found a length-128 prefix for the published positive case (5,6). At (5,8) it found a length-512 prefix after 136,780 attempted extensions. A second run gave an independently checked length-1,285 prefix within 20 million attempted extensions. The morphism screen accepted none of the 249 blocks tested at lengths 40 through 480. Those initial runs provided finite witnesses. See the accompanying JSON files for the exact words, cutoffs and node counts.
 
 The [authors’ software](https://github.com/ThomasDelepine/Pairs-of-square-free-arithmetic-progressions-in-infinite-words) already uses depth-first search and explicit substitutions for neighboring pairs. This repository supplies a bounded worker, a separate prefix checker and a Lean replay for the recorded finite example.
 
@@ -72,5 +76,28 @@ source replays this finite witness using the pinned native evaluator.
 
 See `sat-results/` for per-run parameters, input sizes, solver metrics
 and any decoded witnesses.
+
+## Fixed sources and output phases
+
+The default construction search uses the finite criterion for substitutions on
+every square-free source. The fixed-source modes instead use the ternary word
+of consecutive Thue–Morse bit differences plus one. They allow separate images
+based on input parity or on the next input letter. The phase-output mode also
+allows block lengths that cross stride boundaries.
+
+```sh
+python3 joint_sat.py --carrier 2 --initial-period 4 --lengths 120 160 200
+python3 joint_sat.py --lookahead --initial-period 4 --lengths 120 160 200
+python3 joint_sat.py --phase-output --initial-period 4 --lengths 60 100 140
+lean Obstruction.lean
+```
+
+The fixed-source verifier checks short factors of the source and requires
+synchronizing output blocks and a column that distinguishes source symbols.
+When the starting residue changes, it groups enough short blocks to reset the
+sampling phase. This checks finite conditions for a construction, should the
+solver find one. The Lean file separately proves that a finite prefix
+obstruction would imply nonexistence of an infinite solution. It does not
+contain a prefix obstruction.
 
 Jacob Budnitz proposed using reusable local programs and symmetry pruning and directed the research and publication workflow. Codex reviewed sources, implemented and ran the search and verification code, and drafted this documentation.
