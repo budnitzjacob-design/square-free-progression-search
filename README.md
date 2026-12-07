@@ -10,6 +10,7 @@ The search requires Python 3 and a C++17 compiler. It uses no network services o
 python3 pilot.py
 python3 deep.py 4096 20000000
 lean Verify.lean
+lean Verify2048.lean
 python3 morphism.py deep-results.json 5 8 12
 ```
 
@@ -30,5 +31,46 @@ The morphism screen takes aligned blocks from a saved prefix as candidate images
 The pilot reproduced a negative control at (3,4) and found a length-128 prefix for the published positive case (5,6). At (5,8) it found a length-512 prefix after 136,780 attempted extensions. A second run gave an independently checked length-1,285 prefix within 20 million attempted extensions. The morphism screen accepted none of the 249 blocks tested at lengths 40 through 480. The infinite (5,8) question remains open in this work. See the accompanying JSON files for the exact words, cutoffs and node counts.
 
 The [authors’ software](https://github.com/ThomasDelepine/Pairs-of-square-free-arithmetic-progressions-in-infinite-words) already uses depth-first search and explicit substitutions for neighboring pairs. This repository supplies a bounded worker, a separate prefix checker and a Lean replay for the recorded finite example.
+
+## Joint SAT search
+
+The three images of a substitution can now vary independently. Each image
+length must be divisible by the requested strides so the projected words
+remain aligned across every substitution boundary. The prefix mode searches
+one finite word with no assumption that it comes from a substitution.
+
+```sh
+python3 -m pip install -r requirements-sat.txt
+python3 joint_sat.py --lengths 40 80 160 200 240 280 --initial-period 5 --conflicts 100000
+python3 joint_sat.py --strides 8 5 --lengths 160 200 240 --initial-period 5
+python3 joint_sat.py --image-lengths 160 160 200 --initial-period 4 --conflicts 175000
+python3 joint_sat.py --prefix-lengths 1440 2048 --initial-period 5 --conflicts 200000
+```
+
+Each position has exactly one of three letters. Each potential square is
+excluded by requiring a differing pair between its two halves. The ordinary
+encoding adds all such exclusions up front. With `--initial-period`, the
+solver starts with short periods and adds actual squares found by a direct
+scan of each proposed solution. Once the scan finds no square, the tool
+replays all required test words using the separate slicing checker. The
+published finite test is Crochemore's criterion as quoted in [Theorem 21
+of Delépine, Ochem, and Rosenfeld](https://arxiv.org/pdf/2605.29853): check
+all square-free length-three source words for uniform images and all
+square-free length-five source words for unequal images.
+
+The JSON logs distinguish independently checked SAT models, solver-reported
+UNSAT, and budget caps. Solver-reported exclusions here have no archived
+proof certificates and cover only the tested block lengths. Compatible
+stride-five and stride-eight models at lengths 160, 200, and 240 pass the
+projection tests alone. Both encodings report UNSAT when the full word is
+also required to be square-free at those lengths. The larger sweep
+reports UNSAT at several more tested lengths, including 600, 640 and 720,
+and reaches the conflict limit at 800. Unrestricted prefix mode gives a
+checked 1,440-letter witness. A second solver with a different initial
+period bound found a checked 2,048-letter witness. The separate Lean
+source replays this finite witness using the pinned native evaluator.
+
+See `sat-results/` for per-run parameters, input sizes, solver metrics
+and any decoded witnesses.
 
 Jacob Budnitz proposed using reusable local programs and symmetry pruning and directed the research and publication workflow. Codex reviewed sources, implemented and ran the search and verification code, and drafted this documentation.
