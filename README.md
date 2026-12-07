@@ -27,7 +27,7 @@ The morphism screen takes aligned blocks from a saved prefix as candidate images
 
 ## Recorded runs
 
-The pilot reproduced a negative control at (3,4) and found a length-128 prefix for the published positive case (5,6). At (5,8) it found a length-512 prefix after 136,780 attempted extensions. A second run gave an independently checked length-1,285 prefix within 20 million attempted extensions. The morphism screen accepted none of the 250 blocks tested at lengths 40 through 480. The infinite (5,8) question remains open in this work. See the accompanying JSON files for the exact words, cutoffs and node counts.
+The pilot reproduced a negative control at (3,4) and found a length-128 prefix for the published positive case (5,6). At (5,8) it found a length-512 prefix after 136,780 attempted extensions. A second run gave an independently checked length-1,285 prefix within 20 million attempted extensions. The morphism screen accepted none of the 249 blocks tested at lengths 40 through 480. The infinite (5,8) question remains open in this work. See the accompanying JSON files for the exact words, cutoffs and node counts.
 
 The [authors’ software](https://github.com/ThomasDelepine/Pairs-of-square-free-arithmetic-progressions-in-infinite-words) already uses depth-first search and explicit substitutions for neighboring pairs. This repository supplies a bounded worker, a separate prefix checker and a Lean replay for the recorded finite example.
 
